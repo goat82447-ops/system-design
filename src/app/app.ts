@@ -1,4 +1,4 @@
-import { Component, computed, signal, OnInit, OnDestroy } from '@angular/core';
+import { Component, computed, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { LESSONS_FULL, CATEGORIES, TOTAL_MINUTES, FullLesson } from './data/lessons-full.data';
 import { DiagramComponent } from './components/diagram';
@@ -65,7 +65,7 @@ import { QuizComponent } from './components/quiz';
         }
         <div class="step-nav">
           <button class="btn" (click)="prev()" [disabled]="step() === 0">← Back</button>
-          <button class="btn" (click)="togglePlay()">{{ playing() ? "⏸ Pause story" : "▶ Play story" }}</button><button class="btn" (click)="storyMode.set(!storyMode())">{{ storyMode() ? "🧒 Story ON" : "🧒 Story OFF" }}</button><button class="btn btn-primary" (click)="next()" [disabled]="step() === l.steps.length - 1">Next step →</button>
+          <button class="btn" (click)="storyMode.set(!storyMode())">{{ storyMode() ? "🧒 Story ON" : "🧒 Story OFF" }}</button><button class="btn btn-primary" (click)="next()" [disabled]="step() === l.steps.length - 1">Next step →</button>
           @if (step() === l.steps.length - 1) { <button class="btn" (click)="openNext(l)">Next lesson →</button> }
           <div class="dots">@for (s of l.steps; track $index) { <button class="dot" [class.on]="$index === step()" (click)="step.set($index)" [attr.aria-label]="'Step ' + ($index + 1)"></button> }</div>
         </div>
@@ -93,7 +93,7 @@ import { QuizComponent } from './components/quiz';
 </main>
 <footer><div class="wrap"><span>System Design — an interactive course</span><span>Built with Angular 20 · Deploy-ready for Vercel</span></div></footer>
 ` })
-export class App implements OnInit, OnDestroy {
+export class App implements OnInit {
   lessons = LESSONS_FULL; categories = CATEGORIES; totalMinutes = TOTAL_MINUTES;
   selected = signal<FullLesson>(LESSONS_FULL[1]);
   step = signal(0);
@@ -103,7 +103,7 @@ export class App implements OnInit, OnDestroy {
   filtered = computed(() => this.lessons.filter(l => (!this.category() || l.category === this.category()) && (!this.level() || l.level === this.level()) && ((l.title + ' ' + l.concept + ' ' + l.category).toLowerCase().includes(this.query().toLowerCase()))));
   currentStep = computed(() => this.selected().steps[Math.min(this.step(), this.selected().steps.length - 1)]);
   progressPct = computed(() => Math.round((this.done().size / this.lessons.length) * 100));
-  storyMode = signal(true); playing = signal(false); private playTimer: any;
+  storyMode = signal(true);
   NODE_INFO: Record<string, [string,string,string]> = {
     client:['👤','Client (you)','A person using the app on their phone. Every journey starts here.'],
     edge:['🌍','CDN Edge','A helper office very close to your home that keeps ready copies of photos and pages, so answers come fast.'],
@@ -128,16 +128,13 @@ export class App implements OnInit, OnDestroy {
   iconFor(k: string) { const v = this.NODE_INFO[k === 'server' ? 's1' : k]; return v ? v[0] : '🖥️'; }
   labelFor(k: string) { const v = this.NODE_INFO[k]; return v ? v[1] : k; }
   analogy(k: string) { const v = this.NODE_INFO[k]; return v ? v[2] : 'One part of the system working together with the others.'; }
-  togglePlay() { if (this.playing()) { this.stopPlay(); } else { this.startPlay(); } } startPlay() { this.playing.set(true); this.playTimer = setInterval(() => { const l = this.selected(); if (this.step() < l.steps.length - 1) { this.step.update(x => x + 1); } else { const i = this.lessons.findIndex(x => x.slug === l.slug); this.selected.set(this.lessons[(i + 1) % this.lessons.length]); this.step.set(0); window.scrollTo({ top: document.getElementById('player')?.offsetTop || 0, behavior: 'smooth' }); } }, 3400); }
-  stopPlay() { this.playing.set(false); if (this.playTimer) { clearInterval(this.playTimer); this.playTimer = null; } }
-  ngOnDestroy() { this.stopPlay(); }
   ngOnInit() {
     try { const t = localStorage.getItem('sdt:theme'); if (t === 'light' || t === 'dark') this.theme.set(t); const d = JSON.parse(localStorage.getItem('sdt:done') || '[]'); this.done.set(new Set(d)); } catch {}
     document.documentElement.dataset['theme'] = this.theme();
     window.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') this.next(); if (e.key === 'ArrowLeft') this.prev(); });
   }
   toggleTheme() { this.theme.update(t => t === 'dark' ? 'light' : 'dark'); document.documentElement.dataset['theme'] = this.theme(); try { localStorage.setItem('sdt:theme', this.theme()); } catch {} }
-  open(l: FullLesson, scroll = true) { this.selected.set(l); this.step.set(0); if (scroll) { document.getElementById('player')?.scrollIntoView({ behavior: 'smooth' }); this.startPlay(); } }
+  open(l: FullLesson, scroll = true) { this.selected.set(l); this.step.set(0); if (scroll) { document.getElementById('player')?.scrollIntoView({ behavior: 'smooth' }); } }
   next() { const l = this.selected(); if (this.step() < l.steps.length - 1) this.step.update(s => s + 1); }
   prev() { if (this.step() > 0) this.step.update(s => s - 1); }
   openNext(l: FullLesson) { const i = this.lessons.findIndex(x => x.slug === l.slug); const n = this.lessons[(i + 1) % this.lessons.length]; this.open(n); }
