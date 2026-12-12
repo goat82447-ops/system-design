@@ -3,11 +3,12 @@ import { CommonModule } from '@angular/common';
 import { LESSONS_FULL, CATEGORIES, TOTAL_MINUTES, FullLesson } from './data/lessons-full.data';
 import { DiagramComponent } from './components/diagram';
 import { SimulatorComponent } from './components/simulator';
+import { VisualLabComponent } from './components/visual-lab';
 import { QuizComponent } from './components/quiz';
-@Component({ selector:'app-root', standalone:true, imports:[CommonModule, DiagramComponent, SimulatorComponent, QuizComponent], template:`
+@Component({ selector:'app-root', standalone:true, imports:[CommonModule, DiagramComponent, SimulatorComponent, QuizComponent, VisualLabComponent], template:`
 <header class="topbar"><div class="wrap topbar-in">
   <a class="logo" href="#top"><span class="logo-mark">SD</span> System Design</a>
-  <nav class="nav"><a href="#lessons">Lessons</a><a href="#player">Player</a><a href="#simulator">Simulator</a><a href="#quiz">Quiz</a><a href="#roadmap">Roadmap</a><a href="#about">About</a></nav>
+  <nav class="nav"><a href="#lessons">Lessons</a><a href="#player">Player</a><a href="#visuals">Visuals</a><a href="#simulator">Simulator</a><a href="#quiz">Quiz</a><a href="#roadmap">Roadmap</a><a href="#about">About</a></nav>
   <button class="icon-btn" style="margin-left:auto" (click)="toggleTheme()" [attr.aria-label]="'Toggle theme'">{{ theme() === 'dark' ? '☀️' : '🌙' }}</button>
 </div></header>
 <main id="top" class="wrap">
@@ -72,6 +73,7 @@ import { QuizComponent } from './components/quiz';
       </div>
     }
   </section>
+  <section id="visuals" class="section"><h2>See it move — visual labs</h2><p class="sub">Three bite-size experiments anyone can understand with zero background: where request time goes, why one big server loses to many small ones, and how sharding splits a database.</p><app-visual-lab></app-visual-lab></section>
   <section id="simulator" class="section"><h2>Interactive playground</h2><p class="sub">Theory sticks when you can push it. Break the load balancer, then fix it with cache and more servers.</p><app-simulator></app-simulator></section>
   <section id="quiz" class="section"><h2>Test yourself</h2><p class="sub">Twelve questions across the syllabus, each with an explanation. Aim for a perfect score before your next interview.</p><app-quiz></app-quiz></section>
   <section id="roadmap" class="section">
