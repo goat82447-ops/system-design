@@ -20,7 +20,7 @@ const NODES: N[] = [
   { key:'shard2', label:'Shard 2', icon:'🧩', x:855, y:110, cyl:true },
   { key:'shard3', label:'Shard 3', icon:'🧩', x:855, y:300, cyl:true },
 ];
-const LINKS: [string,string][] = [['client','lb'],['client','edge'],['lb','s1'],['lb','s2'],['lb','s3'],['edge','origin'],['s1','cache'],['s1','db'],['s2','db'],['leader','f1'],['s1','queue'],['queue','w1'],['queue','w2'],['db','shard1'],['db','shard2'],['db','shard3'],['s3','mem']];
+const LINKS: [string,string][] = [['client','lb'],['client','edge'],['lb','s1'],['lb','s2'],['lb','s3'],['edge','origin'],['s1','cache'],['s1','db'],['s2','db'],['leader','f1'],['leader','s1'],['leader','db'],['s1','queue'],['queue','w1'],['queue','w2'],['db','shard1'],['db','shard2'],['db','shard3'],['s3','mem']];
 @Component({ selector:'app-diagram', standalone:true, template:`
 <svg viewBox="0 0 920 410" width="100%" role="img" aria-label="Animated system diagram" style="min-width:600px">
   @for (l of links; track $index) {

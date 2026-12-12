@@ -118,6 +118,7 @@ export class App implements OnInit, OnDestroy {
     queue:['📬','Queue','An inbox tray. Work slips are dropped here and picked up one by one — nothing gets lost during a rush.'],
     mem:['🧠','Memory','Short-term memory. Super fast, but forgets everything if the power goes off.'],
     f1:['📋','Follower','A helper who keeps a copy of the captains notebook, ready to take over if the captain is absent.'],
+    f2:['📋','Follower 2','A second helper keeping another copy of the notebook. If the leader or the first follower fails, this copy can take over — having two copies means one failure is survivable.'],
     w1:['👷','Worker 1','A back-room worker doing slow jobs quietly, like sending emails, while you do not have to wait.'],
     w2:['👷','Worker 2','Another back-room worker. Together they chew through the inbox tray quickly.'],
     shard1:['🧩','Shard 1','One of many small cabinets. Each cabinet stores only one slice of the collection, like A to M.'],

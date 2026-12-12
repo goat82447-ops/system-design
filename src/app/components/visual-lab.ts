@@ -53,7 +53,7 @@ import { CommonModule } from '@angular/common';
         <p style="line-height:1.6;color:var(--muted);margin:8px 0 0">{{ verticalPct() > 100 ? '💥 Over capacity. Bigger boxes cost exponentially more — and still die as one unit.' : 'OK for now… but the ceiling is close and there is no backup.' }}</p>
       </div>
       <div style="border:1px solid var(--line);border-radius:18px;padding:18px;background:var(--bg2)">
-        <b>🧮 Horizontal — {{ servers() }} small servers</b>
+        <b>🧮 Horizontal — {{ servers() }} small servers (600 req/s each)</b>
         <div class="server-bars" style="margin-top:14px">
           @for (s of serverBars(); track $index) {
             <div class="server-row"><span>S{{ $index + 1 }}</span><div class="bar"><i [class.hot]="s.pct > 100" [style.width.%]="barWidth(s.pct)"></i></div><span>{{ s.rps | number }} r/s</span></div>
@@ -66,7 +66,7 @@ import { CommonModule } from '@angular/common';
 
   @if (mode() === 'sharding') {
     <h3 style="margin:0 0 6px;font-size:24px">Splitting one huge database into shards</h3>
-    <p style="color:var(--muted);line-height:1.6;max-width:720px">Each letter is a slice of the data (A–Z). With one shard everything sits in one cabinet and every search scans it all. Add shards and the same letters spread out — each cabinet holds less.</p>
+    <p style="color:var(--muted);line-height:1.6;max-width:720px">Each letter is a slice of the data (A–Z). With one shard everything sits in one cabinet and every search scans it all. Add shards and the range splits into contiguous blocks (with 2 shards: A–M and N–Z) — each cabinet holds less, and a lookup only visits the one block that owns its key.</p>
     <div class="toolbar">
       @for (n of [1,2,3,4]; track n) {
         <button class="chip" [class.active]="shards() === n" (click)="shards.set(n)">{{ n }} shard{{ n > 1 ? 's' : '' }}</button>
@@ -123,6 +123,6 @@ export class VisualLabComponent {
   barWidth(p: number) { return Math.min(100, p); }
 
   letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-  shardBoxes = computed(() => Array.from({ length: this.shards() }, (_, i) => this.letters.filter((_, idx) => idx % this.shards() === i)));
+  shardBoxes = computed(() => { const size = Math.ceil(this.letters.length / this.shards()); return Array.from({ length: this.shards() }, (_, i) => this.letters.slice(i * size, (i + 1) * size)); });
   lookupShare = computed(() => Math.round(100 / this.shards()));
 }
